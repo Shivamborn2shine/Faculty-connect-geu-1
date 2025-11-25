@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Connect - Basic Version</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+    <!-- Login Section -->
+    <section id="loginSection" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fas fa-users-cog"></i>
+                <h2>Faculty Connect</h2>
+                <p>Please login to continue</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login as Admin</button>
+            </form>
+            <div class="login-divider">
+                <span>OR</span>
+            </div>
+            <button id="guestLoginBtn" class="btn btn-secondary btn-block">Continue as Guest</button>
+        </div>
+    </section>
+
+    <!-- Header (Initially Hidden) -->
+    <header id="mainHeader" class="hidden">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <span>Faculty Connect</span>
+                </div>
+                <div class="header-actions">
+                    <span id="userWelcome" class="user-welcome"></span>
+                    <button class="btn" id="addFacultyBtn">
+                        <i class="fas fa-plus"></i> Add Faculty
+                    </button>
+                    <button class="btn btn-outline" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content (Initially Hidden) -->
+    <main id="mainContent" class="hidden">
+        <div class="container">
+            <!-- Faculty Form Section (Initially Hidden) -->
+            <section id="facultyFormSection" class="hidden">
+                <h2 class="section-title" id="formTitle">Add New Faculty</h2>
+                <div class="faculty-form">
+                    <form id="facultyForm">
+                        <input type="hidden" id="editFacultyId" value="">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <input type="text" id="department" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" id="email" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone</label>
+                                <input type="tel" id="phone" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="office">Office Location</label>
+                            <input type="text" id="office" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subjects">Subjects</label>
+                            <input type="text" id="subjects" class="form-control" placeholder="e.g., Calculus, Algebra"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn" id="submitBtn">Add Faculty</button>
+                            <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Faculty Directory Section -->
+            <section id="facultyDirectory">
+                <h2 class="section-title">Faculty Directory</h2>
+
+                <!-- Search Section -->
+                <div class="search-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput"
+                            placeholder="Search faculty by name, department, or subjects...">
+                        <button id="clearSearch" class="clear-search hidden">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="search-stats">
+                        <span id="searchResultsCount"></span>
+                    </div>
+                </div>
+
+                <!-- Faculty Grid -->
+                <div class="faculty-grid" id="facultyGrid">
+                    <!-- Faculty cards will be added here by JavaScript -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer (Initially Hidden) -->
+    <footer id="mainFooter" class="hidden">
+        <div class="container">
+            <p>&copy; 2024 Faculty Connect. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Confirmation Modal -->
+    <div id="deleteModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="facultyToDeleteName"></strong>?</p>
+                <p class="text-warning">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelDelete">Cancel</button>
+                <button class="btn btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/faculty-manager.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
